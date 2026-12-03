@@ -1,4 +1,4 @@
-# Chalkboard Collage Shorts — Antigravity Skill
+# shorts-skill — Antigravity Documentary Shorts Skill
 
 An Antigravity agent skill and zero-bloat production pipeline for creating **tactile, museum-grade `1080×1920` (9:16) vertical explainer Shorts** inspired by Fineas Jackson's documentary Shorts (*Riemann Hypothesis & AI*, *Tyrian Purple*, *Cubist Camouflage*, and *Pyrex Glass*) — **100% animated with no talking-head host required**.
 
@@ -24,12 +24,12 @@ An Antigravity agent skill and zero-bloat production pipeline for creating **tac
 ## Repository Layout
 
 ```text
-chalkboard-collage-shorts-skill/
+shorts-skill/
 ├── README.md
 ├── .gitignore
 ├── install.ps1
 └── skills/
-    └── chalkboard-collage-shorts/
+    └── shorts-skill/
         ├── SKILL.md
         ├── references/
         │   ├── visual-language.md
@@ -65,23 +65,23 @@ Run the installer script to register the skill for both your current workspace (
 
 Once installed, simply ask Antigravity in any new chat:
 
-> *"Use the `chalkboard-collage-shorts` skill to create a 90-second Short explaining why ship hulls were painted with zebra stripes in WWI."*
+> *"Use `shorts-skill` to create a 90-second Short explaining why ship hulls were painted with zebra stripes in WWI."*
 
 Or run the CLI tools directly:
 
 ```powershell
 # 1. List audited voice presets
-python skills/chalkboard-collage-shorts/scripts/generate_voiceover.py --list-presets
+python skills/shorts-skill/scripts/generate_voiceover.py --list-presets
 
 # 2. Generate voiceover + exact clause-clean captions
-python skills/chalkboard-collage-shorts/scripts/generate_voiceover.py --script my_short/script.json --out my_short --preset essayist
+python skills/shorts-skill/scripts/generate_voiceover.py --script my_short/script.json --out my_short --preset essayist
 
 # 3. Synthesize felt-piano/cello score + tactile foley & mix
-python skills/chalkboard-collage-shorts/scripts/generate_soundtrack.py --project my_short
+python skills/shorts-skill/scripts/generate_soundtrack.py --project my_short
 
 # 4. Preview 1 keyframe PNG per scene
-node skills/chalkboard-collage-shorts/scripts/render_short.mjs --project my_short --preview
+node skills/shorts-skill/scripts/render_short.mjs --project my_short --preview
 
 # 5. Render final 1080x1920 30fps MP4
-node skills/chalkboard-collage-shorts/scripts/render_short.mjs --project my_short --out my_short_final.mp4
+node skills/shorts-skill/scripts/render_short.mjs --project my_short --out my_short_final.mp4
 ```

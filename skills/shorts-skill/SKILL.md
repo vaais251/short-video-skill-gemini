@@ -1,5 +1,5 @@
 ---
-name: chalkboard-collage-shorts
+name: shorts-skill
 description: >-
   Create tactile, museum-grade vertical YouTube Shorts (1080x1920, 30fps) in the
   dark chalkboard, radial-vignette collage, paper-cutout sticker, archival

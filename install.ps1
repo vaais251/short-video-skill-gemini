@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$SkillName = "chalkboard-collage-shorts"
+$SkillName = "shorts-skill"
 $SourceDir = Join-Path $PSScriptRoot "skills\$SkillName"
 
 if (-not (Test-Path $SourceDir)) {
