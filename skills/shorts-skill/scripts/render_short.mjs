@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
- * Chalkboard Collage Shorts — Zero-Dependency Headless Chrome + FFmpeg Renderer.
+ * shorts-skill — Dual-Format Zero-Dependency Chrome CDP + FFmpeg Renderer.
  *
- * Drives scene.html deterministically frame-by-frame via Chrome DevTools Protocol
- * (using Node 22+ built-in WebSocket) and pipes JPEG frames directly to FFmpeg
- * (auto-selecting libx264 or Windows MediaFoundation h264_mf).
+ * Automatically detects resolution from timing.json / --format:
+ *   - short : 1080 x 1920 (9:16 vertical YouTube Short)
+ *   - long  : 1920 x 1080 (16:9 widescreen YouTube Documentary)
+ *
+ * Drives scene.html deterministically frame-by-frame and pipes JPEG frames directly
+ * into FFmpeg (auto-selecting libx264 or Windows MediaFoundation h264_mf).
  */
 
 import http from 'http';
@@ -13,12 +16,13 @@ import path from 'path';
 import { spawn, spawnSync } from 'child_process';
 
 function parseArgs(argv) {
-  const opts = { fps: 30, preview: false, project: null, out: null, chrome: null, ffmpeg: null, help: false };
+  const opts = { fps: 30, preview: false, format: null, project: null, out: null, chrome: null, ffmpeg: null, help: false };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--preview') opts.preview = true;
     else if (a === '--project') opts.project = argv[++i];
+    else if (a === '--format') opts.format = argv[++i];
     else if (a === '--out') opts.out = argv[++i];
     else if (a === '--fps') opts.fps = Number(argv[++i]) || 30;
     else if (a === '--chrome') opts.chrome = argv[++i];
@@ -47,11 +51,7 @@ function findFfmpeg(explicit) {
   if (explicit && fs.existsSync(explicit)) return explicit;
   const check = spawnSync('ffmpeg', ['-version'], { encoding: 'utf-8' });
   if (check.status === 0) return 'ffmpeg';
-
-  const candidates = [
-    String.raw`C:\ffmpeg\bin\ffmpeg.exe`,
-    String.raw`C:\Program Files\ffmpeg\bin\ffmpeg.exe`
-  ];
+  const candidates = [String.raw`C:\ffmpeg\bin\ffmpeg.exe`, String.raw`C:\Program Files\ffmpeg\bin\ffmpeg.exe`];
   const localApp = process.env.LOCALAPPDATA;
   if (localApp) {
     const capcutRoot = path.join(localApp, 'CapCut', 'Apps');
@@ -66,14 +66,14 @@ function findFfmpeg(explicit) {
   throw new Error('Could not find ffmpeg binary. Pass --ffmpeg <path>.');
 }
 
-function detectVideoEncoderArgs(ffmpegPath) {
+function detectVideoEncoderArgs(ffmpegPath, isLong) {
   const probe = spawnSync(ffmpegPath, ['-encoders'], { encoding: 'utf-8' });
   const text = (probe.stdout || '') + (probe.stderr || '');
   if (/\blibx264\b/.test(text)) {
-    return ['-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p'];
+    return ['-c:v', 'libx264', '-crf', isLong ? '18' : '17', '-preset', 'medium', '-pix_fmt', 'yuv420p'];
   }
   if (/\bh264_mf\b/.test(text)) {
-    return ['-c:v', 'h264_mf', '-b:v', '9M', '-maxrate', '12M', '-pix_fmt', 'yuv420p'];
+    return ['-c:v', 'h264_mf', '-b:v', isLong ? '11M' : '9M', '-maxrate', isLong ? '14M' : '12M', '-pix_fmt', 'yuv420p'];
   }
   return ['-c:v', 'mpeg4', '-q:v', '3', '-pix_fmt', 'yuv420p'];
 }
@@ -103,7 +103,7 @@ function startServer(projectDir) {
   });
 }
 
-async function launchChrome(chromePath, projectDir, url) {
+async function launchChrome(chromePath, projectDir, url, width, height) {
   const userDataDir = path.join(projectDir, '.chrome_profile');
   fs.mkdirSync(userDataDir, { recursive: true });
   const debugPort = 9222 + Math.floor(Math.random() * 500);
@@ -113,7 +113,7 @@ async function launchChrome(chromePath, projectDir, url) {
     '--no-sandbox',
     '--hide-scrollbars',
     '--mute-audio',
-    '--window-size=1080,1920',
+    `--window-size=${width},${height}`,
     `--remote-debugging-port=${debugPort}`,
     `--user-data-dir=${userDataDir}`,
     url
@@ -165,26 +165,30 @@ async function launchChrome(chromePath, projectDir, url) {
 async function main() {
   const opts = parseArgs(process.argv);
   if (opts.help || !opts.project) {
-    console.log('Usage: node render_short.mjs --project <dir> [--out <video.mp4>] [--fps 30] [--preview] [--chrome <path>] [--ffmpeg <path>]');
+    console.log('Usage: node render_short.mjs --project <dir> [--format short|long] [--out <video.mp4>] [--fps 30] [--preview] [--chrome <path>] [--ffmpeg <path>]');
     process.exit(opts.help ? 0 : 1);
   }
 
   const projectDir = path.resolve(opts.project);
+  const timing = JSON.parse(fs.readFileSync(path.join(projectDir, 'timing.json'), 'utf-8').replace(/^\uFEFF/, ''));
+  const fmt = opts.format || timing.format || 'short';
+  const isLong = fmt === 'long';
+  const width = timing.width || (isLong ? 1920 : 1080);
+  const height = timing.height || (isLong ? 1080 : 1920);
+
   const chromePath = findChrome(opts.chrome);
   const ffmpegPath = opts.preview ? null : findFfmpeg(opts.ffmpeg);
   const { server, port } = await startServer(projectDir);
   const url = `http://127.0.0.1:${port}/scene.html`;
-  const chrome = await launchChrome(chromePath, projectDir, url);
+  const chrome = await launchChrome(chromePath, projectDir, url, width, height);
 
   try {
     for (let i = 0; i < 100; i++) {
       const st = await chrome.evalJS('({ ready: !!window.__READY__, dur: window.__DURATION__, err: window.__ERROR__ })');
       if (st.err) throw new Error('Scene init error: ' + st.err);
-      if (st.ready) { console.log('Scene READY! Duration:', st.dur); break; }
+      if (st.ready) { console.log(`Scene READY! Format: ${fmt} (${width}x${height}), Duration: ${st.dur}s`); break; }
       await new Promise(r => setTimeout(r, 150));
     }
-
-    const timing = JSON.parse(fs.readFileSync(path.join(projectDir, 'timing.json'), 'utf-8'));
 
     if (opts.preview) {
       const prevDir = path.join(projectDir, 'preview_frames');
@@ -193,20 +197,21 @@ async function main() {
         const s = timing.segments[i];
         const t = Math.min(s.sceneEnd - 0.4, s.sceneStart + (s.sceneEnd - s.sceneStart) * 0.58);
         const dataUrl = await chrome.evalJS(`(function(){ window.renderFrame(${t.toFixed(4)}); return document.getElementById('c').toDataURL('image/png'); })()`);
-        const outPng = path.join(prevDir, `scene_${i + 1}_${s.id}.png`);
+        const outPng = path.join(prevDir, `scene_${String(i + 1).padStart(2, '0')}_${s.id}.png`);
         fs.writeFileSync(outPng, Buffer.from(dataUrl.slice('data:image/png;base64,'.length), 'base64'));
         console.log(`Saved preview ${i + 1}: ${outPng} (t=${t.toFixed(2)}s)`);
       }
       return;
     }
 
-    const outputMp4 = path.resolve(opts.out || path.join(projectDir, 'output_short.mp4'));
+    const defaultName = isLong ? 'output_documentary.mp4' : 'output_short.mp4';
+    const outputMp4 = path.resolve(opts.out || path.join(projectDir, defaultName));
     const mixedAudio = path.join(projectDir, 'mixed_audio.wav');
     const audioInput = fs.existsSync(mixedAudio) ? mixedAudio : path.join(projectDir, 'narration.mp3');
     const totalFrames = Math.ceil(timing.duration * opts.fps);
-    const encArgs = detectVideoEncoderArgs(ffmpegPath);
+    const encArgs = detectVideoEncoderArgs(ffmpegPath, isLong);
 
-    console.log(`Rendering ${totalFrames} frames (${timing.duration.toFixed(2)}s @ ${opts.fps}fps) [${encArgs[1]}] -> ${outputMp4}`);
+    console.log(`Rendering ${totalFrames} frames (${timing.duration.toFixed(2)}s @ ${opts.fps}fps, ${width}x${height}) [${encArgs[1]}] -> ${outputMp4}`);
     const ff = spawn(ffmpegPath, [
       '-y',
       '-f', 'image2pipe',

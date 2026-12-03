@@ -1,22 +1,15 @@
 /**
- * CollageEngine — Reusable 1080x1920 Tactile Chalkboard & Paper-Cutout Canvas Engine.
+ * CollageEngine — Dual-Format Tactile Chalkboard & Paper-Cutout Canvas Engine.
  *
- * Encapsulates all 10 visual primitives distilled from Fineas Jackson's documentary Shorts:
- *  1. Matte impasto charcoal chalkboard (chalkBg)
- *  2. Warm dark radial-vignette museum stage (radialBg)
- *  3. Aged handwritten parchment / blueprint canvas (parchmentBg)
- *  4. White-bordered stop-motion paper-cutout characters & mascot (drawScientistCutout, drawOrangeMascot)
- *  5. Framed archival photos & hand-torn cream paper sticker cutouts (drawFramedImage, drawTornSticker)
- *  6. Editorial paper cards, animated yellow highlighter & dark-mode posts (drawArchivalCard, drawYellowHighlight, drawDarkPostCard)
- *  7. Sliced-object Cubist diagonal shatter (drawSlicedObject)
- *  8. Glowing terracotta physics/thermal cross-section diagram (drawThermalCrossSection)
- *  9. 3D matte clay sphere grid & dense silver interference waves + nodal line (drawClaySphereGrid, drawContourWaveField)
- * 10. Rising silver branching filaments, volumetric sunbeams & yellow-pill captions (drawBranchingFilaments, drawVolumetricBeam, renderCaptions)
+ * Supports BOTH:
+ *  - Vertical YouTube Shorts (1080 x 1920, 9:16) with burned-in yellow-pill captions
+ *  - Widescreen YouTube Documentaries (1920 x 1080, 16:9) with cinematic composition,
+ *    split comparisons, horizontal timelines, subtle chapter reveals, and lower-third citations
+ *
+ * All 14 visual primitives auto-adapt to canvas.width x canvas.height.
  */
 
 (function (global) {
-  const W = 1080, H = 1920;
-
   const COL = {
     charcoal: '#2b2b29',
     paper: '#f4f1e6',
@@ -66,14 +59,15 @@
     return { dx: f1 * 2.4, dy: f2 * 2.4, drot: f1 * 0.022 };
   }
 
-  function buildChalkBackground() {
+  function buildChalkBackground(W, H) {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#2d2d2b';
     g.fillRect(0, 0, W, H);
     const rand = mulberry32(104729);
-    for (let i = 0; i < 420; i++) {
+    const strokes = Math.round((W * H) / 4800);
+    for (let i = 0; i < strokes; i++) {
       const x = rand() * W, y = rand() * H;
       const len = 140 + rand() * 380, wid = 24 + rand() * 78;
       const ang = (rand() - 0.5) * Math.PI;
@@ -93,30 +87,31 @@
       }
       g.restore();
     }
-    for (let i = 0; i < 3200; i++) {
+    for (let i = 0; i < 3400; i++) {
       const bright = rand() > 0.5 ? 210 : 12;
       g.fillStyle = `rgba(${bright},${bright},${bright - 4},${0.025 + rand() * 0.04})`;
       g.fillRect(rand() * W, rand() * H, 1 + rand() * 2, 1 + rand() * 2);
     }
-    const vig = g.createRadialGradient(W / 2, H * 0.47, 240, W / 2, H / 2, 1180);
+    const maxR = Math.hypot(W, H) * 0.58;
+    const vig = g.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.22, W / 2, H / 2, maxR);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(0,0,0,0.44)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.46)');
     g.fillStyle = vig; g.fillRect(0, 0, W, H);
     return c;
   }
 
-  function buildRadialStageBackground() {
+  function buildRadialStageBackground(W, H) {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
-    const rg = g.createRadialGradient(W * 0.5, H * 0.44, 60, W * 0.5, H * 0.46, 980);
+    const maxR = Math.hypot(W, H) * 0.52;
+    const rg = g.createRadialGradient(W * 0.5, H * 0.46, 60, W * 0.5, H * 0.48, maxR);
     rg.addColorStop(0, '#2c251d');
     rg.addColorStop(0.55, '#171411');
     rg.addColorStop(1, '#080807');
-    g.fillStyle = rg;
-    g.fillRect(0, 0, W, H);
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
     const rand = mulberry32(4419);
-    for (let i = 0; i < 2400; i++) {
+    for (let i = 0; i < 2600; i++) {
       const b = rand() > 0.5 ? 255 : 0;
       g.fillStyle = `rgba(${b},${b},${b},0.022)`;
       g.fillRect(rand() * W, rand() * H, 2, 2);
@@ -124,7 +119,7 @@
     return c;
   }
 
-  function buildParchmentBackground(customLines) {
+  function buildParchmentBackground(W, H, customLines) {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -134,31 +129,34 @@
     grad.addColorStop(1, '#cfc29e');
     g.fillStyle = grad; g.fillRect(0, 0, W, H);
     const rand = mulberry32(99123);
-    for (let i = 0; i < 160; i++) {
-      const x = rand() * W, y = rand() * H, r = 40 + rand() * 170;
+    for (let i = 0; i < 180; i++) {
+      const x = rand() * W, y = rand() * H, r = 40 + rand() * 190;
       const rg = g.createRadialGradient(x, y, 2, x, y, r);
       rg.addColorStop(0, rand() > 0.5 ? 'rgba(130,108,70,0.06)' : 'rgba(255,250,235,0.08)');
       rg.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
     const lines = customLines || [
-      'Observation log — primary archival notes & measurements',
-      'ΔE = E_final - E_initial   empirical verification',
-      'Historical record — drafted by hand, margin annotations',
-      'Scale ratio ≈ 10^4 : 1   verified across trials'
+      'Observation log — primary archival notes & empirical measurements',
+      'ΔE = E_final - E_initial   verified across independent trials',
+      'Historical record — drafted by hand, margin annotations preserved',
+      'Scale ratio ≈ 10^4 : 1   documented across longitudinal studies'
     ];
     g.save();
     g.fillStyle = 'rgba(42, 34, 24, 0.24)';
     g.font = 'italic 30px Georgia, "Times New Roman", serif';
-    for (let row = 0; row < 28; row++) {
+    const rows = Math.ceil(H / 68) + 1;
+    for (let row = 0; row < rows; row++) {
       g.save();
-      g.translate(48 + (rand() - 0.5) * 30, 90 + row * 68);
-      g.rotate((rand() - 0.5) * 0.025);
+      g.translate(54 + (rand() - 0.5) * 30, 84 + row * 68);
+      g.rotate((rand() - 0.5) * 0.02);
       g.fillText(lines[row % lines.length], 0, 0);
+      if (W > 1400) g.fillText(lines[(row + 2) % lines.length], 920, (rand() - 0.5) * 14);
       g.restore();
     }
     g.restore();
-    const vig = g.createRadialGradient(W / 2, H / 2, 320, W / 2, H / 2, 1180);
+    const maxR = Math.hypot(W, H) * 0.58;
+    const vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, maxR);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
     vig.addColorStop(1, 'rgba(48,36,20,0.38)');
     g.fillStyle = vig; g.fillRect(0, 0, W, H);
@@ -190,11 +188,15 @@
     constructor(canvas, opts = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
-      this.W = W; this.H = H;
+      this.W = canvas.width || 1080;
+      this.H = canvas.height || 1920;
+      this.format = opts.format || (this.W > this.H ? 'long' : 'short');
+      this.isLong = this.format === 'long';
       this.COL = COL;
-      this.chalkBg = buildChalkBackground();
-      this.radialBg = buildRadialStageBackground();
-      this.parchmentBg = buildParchmentBackground(opts.parchmentLines);
+
+      this.chalkBg = buildChalkBackground(this.W, this.H);
+      this.radialBg = buildRadialStageBackground(this.W, this.H);
+      this.parchmentBg = buildParchmentBackground(this.W, this.H, opts.parchmentLines);
       this.spheres = {
         dark: buildSphereSprite('dark'),
         white: buildSphereSprite('white'),
@@ -204,23 +206,26 @@
       this._cutout.width = 640; this._cutout.height = 760;
       this._cutoutCtx = this._cutout.getContext('2d');
 
-      // Pre-seeded grids and filaments
+      // Aspect-aware sphere grid & filaments
+      this._gridCols = this.isLong ? 42 : 24;
+      this._gridRows = this.isLong ? 24 : 40;
       this._beadWhite = [];
       const r1 = mulberry32(314159);
-      for (let i = 0; i < 24 * 40; i++) this._beadWhite.push(r1() < 0.14);
+      for (let i = 0; i < this._gridCols * this._gridRows; i++) this._beadWhite.push(r1() < 0.14);
 
       this._filaments = [];
       const r2 = mulberry32(88881);
-      for (let i = 0; i < 140; i++) {
+      const filCount = this.isLong ? 190 : 140;
+      for (let i = 0; i < filCount; i++) {
         this._filaments.push({
-          rootX: lerp(80, W - 80, r2()),
-          drift: (r2() - 0.5) * 420,
+          rootX: lerp(60, this.W - 60, r2()),
+          drift: (r2() - 0.5) * (this.isLong ? 520 : 420),
           w1: (r2() - 0.5) * 260,
-          topY: -80 + r2() * 480,
-          isHero: i < 24,
+          topY: -60 + r2() * (this.H * 0.28),
+          isHero: i < (this.isLong ? 34 : 24),
           delay: r2() * 0.45,
-          thick: i < 24 ? (2.8 + r2() * 2.4) : (1.1 + r2() * 1.8),
-          alpha: i < 24 ? 0.55 : (0.16 + r2() * 0.25),
+          thick: i < 34 ? (2.6 + r2() * 2.2) : (1.1 + r2() * 1.6),
+          alpha: i < 34 ? 0.54 : (0.16 + r2() * 0.24),
           phase: r2() * Math.PI * 2
         });
       }
@@ -232,7 +237,6 @@
       g.clearRect(0, 0, cw, ch);
       g.save(); g.translate(cw / 2, ch / 2); drawFn(g, 'paper'); g.restore();
       g.save(); g.translate(cw / 2, ch / 2); drawFn(g, 'ink'); g.restore();
-
       const c = this.ctx;
       c.save();
       c.translate(x, y); c.rotate(rot); c.scale(scale, scale);
@@ -443,7 +447,6 @@
       g.restore();
     }
 
-    // Hand-torn cream paper sticker cutout (inspired by Pyrex red Nonex lantern!)
     drawTornSticker(img, x, y, w, h, rot = 0, seed = 13) {
       const g = this.ctx;
       const rand = mulberry32(seed);
@@ -452,10 +455,7 @@
       for (let i = 0; i < steps; i++) {
         const ang = (i / steps) * Math.PI * 2;
         const jitter = (rand() - 0.5) * 18;
-        pts.push({
-          x: Math.cos(ang) * (w / 2 + pad + jitter),
-          y: Math.sin(ang) * (h / 2 + pad + jitter)
-        });
+        pts.push({ x: Math.cos(ang) * (w / 2 + pad + jitter), y: Math.sin(ang) * (h / 2 + pad + jitter) });
       }
       g.save();
       g.translate(x, y); g.rotate(rot);
@@ -465,8 +465,6 @@
       pts.forEach((p, idx) => idx === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y));
       g.closePath(); g.fill();
       g.shadowColor = 'transparent';
-
-      // Inner torn clip for image
       g.beginPath();
       pts.forEach((p, idx) => idx === 0 ? g.moveTo(p.x * 0.89, p.y * 0.89) : g.lineTo(p.x * 0.89, p.y * 0.89));
       g.closePath(); g.clip();
@@ -474,7 +472,6 @@
       g.restore();
     }
 
-    // Sliced-Object Cubist Deconstruction (inspired by Camo sliced guitar!)
     drawSlicedObject(img, x, y, w, h, splitProgress) {
       const g = this.ctx;
       const sp = easeInOutCubic(splitProgress);
@@ -486,74 +483,52 @@
       ];
       for (const s of slices) {
         g.save();
-        g.translate(x + s.dx * sp, y + s.dy * sp);
-        g.rotate(s.dr * sp);
+        g.translate(x + s.dx * sp, y + s.dy * sp); g.rotate(s.dr * sp);
         g.shadowColor = 'rgba(0,0,0,0.65)'; g.shadowBlur = 24; g.shadowOffsetY = 12;
         g.beginPath();
         s.poly.forEach((pt, idx) => idx === 0 ? g.moveTo(pt[0] * w, pt[1] * h) : g.lineTo(pt[0] * w, pt[1] * h));
         g.closePath();
         g.fillStyle = '#141312'; g.fill();
-        g.shadowColor = 'transparent';
-        g.clip();
+        g.shadowColor = 'transparent'; g.clip();
         if (img && img.complete && img.naturalWidth > 0) g.drawImage(img, -w / 2, -h / 2, w, h);
         g.strokeStyle = 'rgba(242,238,226,0.22)'; g.lineWidth = 2; g.stroke();
         g.restore();
       }
     }
 
-    // Glowing terracotta physics/thermal cross-section diagram (inspired by Pyrex glass stress!)
     drawThermalCrossSection(x, y, scale, stressProgress, t) {
       const g = this.ctx;
       const expand = Math.sin(stressProgress * Math.PI) * 26;
       g.save();
       g.translate(x, y); g.scale(scale, scale);
-
-      // Warm radial interior glow
       const rg = g.createRadialGradient(0, 20, 20, 0, 0, 310);
       rg.addColorStop(0, 'rgba(242,135,66,0.34)');
       rg.addColorStop(0.65, 'rgba(222,94,39,0.16)');
       rg.addColorStop(1, 'rgba(222,94,39,0)');
-      g.fillStyle = rg;
-      g.beginPath(); g.ellipse(0, 0, 250, 310, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = rg; g.beginPath(); g.ellipse(0, 0, 250, 310, 0, 0, Math.PI * 2); g.fill();
 
-      // Solid glowing outer vessel contour
-      g.strokeStyle = COL.orangeGlow;
-      g.lineWidth = 10;
+      g.strokeStyle = COL.orangeGlow; g.lineWidth = 10;
       g.shadowColor = 'rgba(222,94,39,0.85)'; g.shadowBlur = 28;
-      g.beginPath();
-      g.ellipse(0, 0, 195 + expand, 255 + expand * 0.4, 0, 0, Math.PI * 2);
-      g.stroke();
+      g.beginPath(); g.ellipse(0, 0, 195 + expand, 255 + expand * 0.4, 0, 0, Math.PI * 2); g.stroke();
 
-      // Dashed inner baseline outline showing contraction/expansion delta
-      g.shadowBlur = 0;
-      g.strokeStyle = 'rgba(245, 224, 195, 0.72)';
-      g.lineWidth = 3.5;
-      g.setLineDash([12, 10]);
-      g.beginPath();
-      g.ellipse(0, 0, 180, 240, 0, 0, Math.PI * 2);
-      g.stroke();
-      g.setLineDash([]);
+      g.shadowBlur = 0; g.strokeStyle = 'rgba(245,224,195,0.72)'; g.lineWidth = 3.5; g.setLineDash([12, 10]);
+      g.beginPath(); g.ellipse(0, 0, 180, 240, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
 
-      // White directional stress arrows pointing inward/outward
       const arrowPush = Math.sin(t * 5) * 8;
       for (const side of [-1, 1]) {
         for (const ay of [-95, 25]) {
           const ax = side * (265 + expand + arrowPush);
           g.strokeStyle = '#f2efe6'; g.fillStyle = '#f2efe6'; g.lineWidth = 5;
           g.beginPath(); g.moveTo(ax + side * 38, ay); g.lineTo(ax, ay); g.stroke();
-          g.beginPath();
-          g.moveTo(ax - side * 4, ay);
-          g.lineTo(ax + side * 14, ay - 10);
-          g.lineTo(ax + side * 14, ay + 10);
-          g.closePath(); g.fill();
+          g.beginPath(); g.moveTo(ax - side * 4, ay); g.lineTo(ax + side * 14, ay - 10); g.lineTo(ax + side * 14, ay + 10); g.closePath(); g.fill();
         }
       }
       g.restore();
     }
 
     drawClaySphereGrid(zoomP, lt) {
-      const g = this.ctx;
-      const COLS = 24, ROWS = 40, cell = 45;
+      const g = this.ctx, W = this.W, H = this.H;
+      const COLS = this._gridCols, ROWS = this._gridRows, cell = 45;
       const scale = lerp(2.55, 1.0, easeInOutCubic(zoomP));
       const startX = W / 2 - (COLS - 1) * cell / 2;
       const startY = H / 2 - (ROWS - 1) * cell / 2;
@@ -581,27 +556,26 @@
           }
         }
       }
-      g.globalAlpha = 1;
-      g.restore();
+      g.globalAlpha = 1; g.restore();
     }
 
     drawContourWaveField(t, pullOut = 0, snapFlash = 0) {
-      const g = this.ctx;
-      const rogueX = W / 2 + pullOut * 215;
-      const rogueY = 820 + Math.sin(t * 2.4) * 18 * pullOut;
+      const g = this.ctx, W = this.W, H = this.H;
+      const rogueX = W / 2 + pullOut * (this.isLong ? 300 : 215);
+      const rogueY = H * 0.45 + Math.sin(t * 2.4) * 18 * pullOut;
 
-      g.save();
-      g.lineWidth = 2.6;
-      for (let i = -10; i < 92; i++) {
+      g.save(); g.lineWidth = 2.6;
+      const numWaves = Math.ceil(H / 26) + 18;
+      for (let i = -10; i < numWaves; i++) {
         const baseY = i * 26 + ((t * 24) % 26);
         g.strokeStyle = `rgba(218,214,202,${0.34 + 0.18 * Math.sin(i * 0.45)})`;
         g.beginPath();
-        for (let x = 0; x <= W; x += 18) {
+        for (let x = 0; x <= W; x += 22) {
           const distC = Math.abs(x - W / 2);
-          let y = baseY + distC * 0.42 + Math.sin(distC * 0.032 - t * 2.2) * 8;
+          let y = baseY + distC * (this.isLong ? 0.24 : 0.42) + Math.sin(distC * 0.032 - t * 2.2) * 8;
           if (pullOut > 0.01) {
             const d = Math.hypot(x - rogueX, y - rogueY);
-            y += Math.exp(-d * d / 26000) * pullOut * 58 * Math.sin(d * 0.055 - t * 6);
+            y += Math.exp(-d * d / 28000) * pullOut * 58 * Math.sin(d * 0.055 - t * 6);
           }
           if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
         }
@@ -611,27 +585,29 @@
       g.strokeStyle = COL.orange; g.lineWidth = 8;
       g.shadowColor = 'rgba(222,94,39,0.75)'; g.shadowBlur = 18;
       g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
-      for (let k = 0; k < 15; k++) {
-        if (k === 5) continue;
-        const ny = 110 + k * 124;
+      const nodeCount = Math.floor(H / 124);
+      const rogueIdx = Math.floor(nodeCount * 0.44);
+      for (let k = 0; k < nodeCount; k++) {
+        if (k === rogueIdx) continue;
+        const ny = 95 + k * 124;
         g.fillStyle = COL.orange; g.beginPath(); g.arc(W / 2, ny, 14, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#ffd5b8'; g.beginPath(); g.arc(W / 2 - 3, ny - 3, 4.5, 0, Math.PI * 2); g.fill();
       }
       if (pullOut > 0.02) {
         g.strokeStyle = 'rgba(242,127,66,0.55)'; g.lineWidth = 3; g.setLineDash([8, 8]);
-        g.beginPath(); g.moveTo(W / 2, 820); g.lineTo(rogueX, rogueY); g.stroke(); g.setLineDash([]);
+        g.beginPath(); g.moveTo(W / 2, H * 0.45); g.lineTo(rogueX, rogueY); g.stroke(); g.setLineDash([]);
       }
       g.fillStyle = COL.orangeGlow; g.beginPath(); g.arc(rogueX, rogueY, 20 + snapFlash * 14, 0, Math.PI * 2); g.fill();
       g.strokeStyle = '#fff3e6'; g.lineWidth = 3.5; g.stroke();
       if (snapFlash > 0.03) {
         g.strokeStyle = `rgba(245,210,68,${snapFlash * 0.9})`; g.lineWidth = 6;
-        g.beginPath(); g.arc(W / 2, 820, (1 - snapFlash) * 340 + 40, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(W / 2, H * 0.45, (1 - snapFlash) * 340 + 40, 0, Math.PI * 2); g.stroke();
       }
       g.restore();
     }
 
     drawBranchingFilaments(t, growAll, emberRise) {
-      const g = this.ctx;
+      const g = this.ctx, W = this.W, H = this.H;
       g.save(); g.lineCap = 'round';
       for (const f of this._filaments) {
         const p = easeOutCubic(clamp((growAll - f.delay) / 0.55));
@@ -657,35 +633,142 @@
           }
         }
       }
-      const glow = g.createLinearGradient(0, H, 0, H - 560);
+      const glowH = Math.round(H * 0.32);
+      const glow = g.createLinearGradient(0, H, 0, H - glowH);
       glow.addColorStop(0, `rgba(222,94,39,${0.42 * clamp(emberRise)})`);
       glow.addColorStop(1, 'rgba(222,94,39,0)');
-      g.fillStyle = glow; g.fillRect(0, H - 560, W, 560);
+      g.fillStyle = glow; g.fillRect(0, H - glowH, W, glowH);
       g.restore();
     }
 
-    // Diagonal volumetric sunbeam & crisp top-right year stamp (inspired by Purple 1453 diorama!)
     drawVolumetricBeam(alpha = 0.22, yearLabel = null) {
-      const g = this.ctx;
+      const g = this.ctx, W = this.W, H = this.H;
       g.save();
       const grad = g.createLinearGradient(0, 0, W * 0.85, H * 0.72);
-      grad.addColorStop(0, `rgba(255, 232, 185, ${alpha})`);
-      grad.addColorStop(1, 'rgba(255, 232, 185, 0)');
+      grad.addColorStop(0, `rgba(255,232,185,${alpha})`);
+      grad.addColorStop(1, 'rgba(255,232,185,0)');
       g.fillStyle = grad;
       g.beginPath();
-      g.moveTo(0, 0); g.lineTo(420, 0); g.lineTo(W, H * 0.62); g.lineTo(W * 0.45, H * 0.78);
+      g.moveTo(0, 0); g.lineTo(W * 0.38, 0); g.lineTo(W, H * 0.62); g.lineTo(W * 0.45, H * 0.78);
       g.closePath(); g.fill();
       if (yearLabel) {
-        g.textAlign = 'right';
-        g.fillStyle = '#f4f1e6';
+        g.textAlign = 'right'; g.fillStyle = '#f4f1e6';
         g.font = '700 54px "Segoe UI", Arial, sans-serif';
-        g.fillText(String(yearLabel), W - 76, 210);
+        g.fillText(String(yearLabel), W - 76, this.isLong ? 120 : 210);
       }
       g.restore();
     }
 
-    renderCaptions(timing, t) {
+    // =========================================================================
+    // LONG-FORM DOCUMENTARY PRIMITIVES (16:9 Widescreen Cinema Helpers)
+    // =========================================================================
+
+    // Subtle horizontal chronological timeline rail (ideal for 16:9 documentary detours)
+    drawTimelineRail(milestones, activeIndexFloat, y = null) {
+      const g = this.ctx, W = this.W, H = this.H;
+      const ry = y ?? (this.isLong ? H - 140 : H - 300);
+      const left = this.isLong ? 180 : 110;
+      const right = W - left;
+      const n = milestones.length;
+      if (n < 2) return;
+
+      g.save();
+      g.strokeStyle = 'rgba(235, 230, 218, 0.28)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(left, ry); g.lineTo(right, ry); g.stroke();
+
+      const prog = clamp(activeIndexFloat / (n - 1));
+      g.strokeStyle = COL.orange; g.lineWidth = 5;
+      g.shadowColor = 'rgba(222,94,39,0.65)'; g.shadowBlur = 12;
+      g.beginPath(); g.moveTo(left, ry); g.lineTo(lerp(left, right, prog), ry); g.stroke();
+      g.shadowBlur = 0;
+
+      for (let i = 0; i < n; i++) {
+        const mx = lerp(left, right, i / (n - 1));
+        const reached = i <= activeIndexFloat + 0.05;
+        const isCurrent = Math.abs(i - activeIndexFloat) < 0.45;
+        g.fillStyle = reached ? COL.orange : '#5b5954';
+        g.beginPath(); g.arc(mx, ry, isCurrent ? 14 : 9, 0, Math.PI * 2); g.fill();
+        if (isCurrent) {
+          g.strokeStyle = '#fff3e6'; g.lineWidth = 3; g.stroke();
+        }
+        g.textAlign = 'center';
+        g.fillStyle = reached ? '#f4f1e6' : 'rgba(220,216,204,0.52)';
+        g.font = (isCurrent ? '700 28px ' : '600 24px ') + '"Segoe UI", Arial, sans-serif';
+        g.fillText(String(milestones[i].year), mx, ry - 26);
+        if (milestones[i].label) {
+          g.fillStyle = reached ? '#d8d3c4' : 'rgba(200,196,184,0.4)';
+          g.font = 'italic 22px Georgia, serif';
+          g.fillText(milestones[i].label, mx, ry + 38);
+        }
+      }
+      g.restore();
+    }
+
+    // Widescreen split-screen comparison with terracotta vertical divider
+    drawSplitComparison(leftFn, rightFn, splitRatio = 0.5) {
+      const g = this.ctx, W = this.W, H = this.H;
+      const sx = Math.round(W * splitRatio);
+      g.save(); g.beginPath(); g.rect(0, 0, sx, H); g.clip(); leftFn(g, sx, H); g.restore();
+      g.save(); g.beginPath(); g.rect(sx, 0, W - sx, H); g.clip(); g.translate(sx, 0); rightFn(g, W - sx, H); g.restore();
+      g.save();
+      g.strokeStyle = COL.orange; g.lineWidth = 5;
+      g.shadowColor = 'rgba(222,94,39,0.7)'; g.shadowBlur = 14;
+      g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx, H); g.stroke();
+      g.restore();
+    }
+
+    // Subtle film-grade chapter title beat (quiet contextual transition, not a noisy slide)
+    drawChapterReveal(kicker, title, lt, holdDur = 2.6) {
+      const fadeIn = smoothstep(0.0, 0.55, lt);
+      const fadeOut = 1 - smoothstep(holdDur - 0.55, holdDur, lt);
+      const a = fadeIn * fadeOut;
+      if (a <= 0.01) return;
+      const g = this.ctx, W = this.W, H = this.H;
+      g.save();
+      g.globalAlpha = a;
+      g.fillStyle = 'rgba(18, 18, 16, 0.72)';
+      const bw = this.isLong ? 860 : 760, bh = 185;
+      g.beginPath(); g.roundRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh, 22); g.fill();
+      g.strokeStyle = 'rgba(222, 94, 39, 0.5)'; g.lineWidth = 2; g.stroke();
+      g.textAlign = 'center';
+      g.fillStyle = COL.orangeGlow;
+      g.font = '700 24px "Segoe UI", Arial, sans-serif';
+      g.fillText(kicker.toUpperCase(), W / 2, H / 2 - 30);
+      g.fillStyle = '#f4f1e6';
+      g.font = 'italic 54px Georgia, "Times New Roman", serif';
+      g.fillText(title, W / 2, H / 2 + 42);
+      g.restore();
+    }
+
+    // Discreet museum-style archival source citation in lower-left (for long documentaries)
+    drawLowerThirdCitation(primary, secondary, progress = 1) {
+      const a = easeOutCubic(clamp(progress));
+      if (a <= 0.01) return;
+      const g = this.ctx, H = this.H;
+      const x = this.isLong ? 76 : 56;
+      const y = this.isLong ? H - 72 : H - 180;
+      g.save();
+      g.globalAlpha = a;
+      g.fillStyle = COL.orange;
+      g.fillRect(x, y - 42, 5, 52);
+      g.textAlign = 'left';
+      g.fillStyle = '#f4f1e6';
+      g.font = '600 26px "Segoe UI", Arial, sans-serif';
+      g.fillText(primary, x + 18, y - 16);
+      if (secondary) {
+        g.fillStyle = '#c8c3b5';
+        g.font = 'italic 22px Georgia, serif';
+        g.fillText(secondary, x + 18, y + 12);
+      }
+      g.restore();
+    }
+
+    // Synchronized burned-in captions: ON by default for Shorts, OFF by default for Long videos!
+    renderCaptions(timing, t, forceShow = null) {
       if (!timing || !timing.captions) return;
+      const shouldShow = forceShow !== null ? forceShow : (timing.showCaptions !== undefined ? timing.showCaptions : !this.isLong);
+      if (!shouldShow) return;
+
       let active = null;
       for (const c of timing.captions) {
         if (t >= c.start && t <= c.end) { active = c; break; }
@@ -693,11 +776,12 @@
       if (!active) return;
       const pop = lerp(0.92, 1.0, easeOutBack(clamp((t - active.start) / 0.14)));
       const g = this.ctx;
+      const cy = this.isLong ? this.H - 96 : 1445;
       g.save();
-      g.translate(W / 2, 1445); g.scale(pop, pop);
-      g.font = '700 48px "Segoe UI", Arial, sans-serif';
+      g.translate(this.W / 2, cy); g.scale(pop, pop);
+      g.font = (this.isLong ? '700 42px ' : '700 48px ') + '"Segoe UI", Arial, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      const bw = g.measureText(active.text).width + 60, bh = 86;
+      const bw = g.measureText(active.text).width + 60, bh = this.isLong ? 76 : 86;
       g.fillStyle = 'rgba(16,16,15,0.82)';
       g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, 18); g.fill();
       g.fillStyle = COL.yellow;

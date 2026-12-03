@@ -1,0 +1,46 @@
+{
+  "title": "The Hidden History of Borosilicate Glass (Long Documentary Example)",
+  "format": "long",
+  "segments": [
+    {
+      "id": "act1_hook",
+      "chapter": "The Shattered Lantern",
+      "text": "On a stormy night in the 1880s, a single drop of freezing rain hit a glowing railroad signal lantern and shattered it into darkness. What happened next quietly reshaped modern chemistry, astronomy, and every kitchen on Earth.",
+      "sfx": [
+        { "type": "pop", "offset": 0.6 }
+      ]
+    },
+    {
+      "id": "act2_origin",
+      "chapter": "Why Glass Breaks",
+      "text": "To understand why a lantern could fail so violently, you have to look at what heat actually does inside glass. Ordinary soda-lime glass expands significantly when heated and shrinks when cooled.",
+      "sfx": [
+        { "type": "marker", "offset": 2.2 }
+      ]
+    },
+    {
+      "id": "act3_mechanism",
+      "chapter": "Thermal Shock",
+      "text": "When cold rain hits the outside of a hot globe, the outer wall contracts rapidly while the hot inner wall stays swollen. That internal tug-of-war tears the glass apart in milliseconds.",
+      "sfx": [
+        { "type": "slide", "offset": 1.0 }
+      ]
+    },
+    {
+      "id": "act4_scale",
+      "chapter": "The Boron Fix",
+      "text": "In 1908, chemist Eugene Sullivan at Corning discovered that adding boron cut thermal expansion to roughly a third. They called it Nonex, short for non-expanding, and soon a sawed-off battery jar baked the first sponge cake.",
+      "sfx": [
+        { "type": "marker", "offset": 3.5 }
+      ]
+    },
+    {
+      "id": "act5_payoff",
+      "chapter": "What Lasts",
+      "text": "Nearly every breakthrough hiding in plain sight began as a survival fix somewhere else. Once you know the chemistry behind an everyday object, you never look at a kitchen shelf the same way again.",
+      "sfx": [
+        { "type": "string", "offset": 1.2, "freq": 587.33 }
+      ]
+    }
+  ]
+}

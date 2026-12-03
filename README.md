@@ -1,25 +1,37 @@
-# shorts-skill — Antigravity Documentary Shorts Skill
+# `shorts-skill` — Tactile Documentary Shorts & Long-Form Video Skill
 
-An Antigravity agent skill and zero-bloat production pipeline for creating **tactile, museum-grade `1080×1920` (9:16) vertical explainer Shorts** inspired by Fineas Jackson's documentary Shorts (*Riemann Hypothesis & AI*, *Tyrian Purple*, *Cubist Camouflage*, and *Pyrex Glass*) — **100% animated with no talking-head host required**.
+One unified Antigravity skill and zero-dependency production pipeline for creating **BOTH**:
+- **YouTube Shorts (`1080×1920`, 9:16 vertical)** — fast 60–150s curiosity explainers with burned-in yellow-pill captions
+- **Long-Form YouTube Documentaries (`1920×1080`, 16:9 widescreen)** — deep 4–8 minute cinematic essays with split-screen comparisons, chronological timeline rails, archival lower-third citations, evolving 3-mood documentary score, clean caption-free visuals, and auto-exported `subtitles.srt` for YouTube CC
 
-## What This Skill Teaches Your Agent
+Inspired by Fineas Jackson's tactile collage & chalkboard documentary style — **100% animated with no talking-head host required**.
 
-- **10 Reusable Visual Primitives (`collage_engine.js`):**
-  1. Matte impasto charcoal chalkboard canvas (`chalkBg`)
-  2. Warm dark radial-vignette museum stage (`radialBg`)
-  3. Aged handwritten scientific parchment (`parchmentBg`)
-  4. White-bordered stop-motion paper-cutout stick figures & terracotta mascot with 9fps micro-wiggle and cardboard stand bases
-  5. Crisp cream-bordered archival frames & hand-torn paper sticker cutouts
-  6. Editorial paper cards, animated yellow marker highlighter sweeps & dark-mode posts with animated yellow underlines
-  7. Sliced-object Cubist diagonal shatter planes
-  8. Glowing terracotta physics/thermal cross-section diagrams with dashed state outlines & force arrows
-  9. 3D clay sphere `1–7` zoom-out matrix & dense silver interference waves bisected by a vibrating terracotta nodal line
-  10. Rising ivory-silver branching filaments with ember tracers, volumetric sunbeams & clause-clean yellow-pill captions
-- **4-Beat Curiosity Arc:** *Concrete Paradox Hook → Unexpected Origin Detour → Visual Mechanism & Twist → Philosophical/Practical Payoff*.
+---
+
+## Just Tell Antigravity Which Format You Want
+
+Once installed, you only need to remember one skill name — **`shorts-skill`**:
+
+- **For a Short (9:16):**
+  > *"Use `shorts-skill` to create a **short** about why ship hulls were painted with zebra stripes in WWI."*
+- **For a Long Documentary (16:9):**
+  > *"Use `shorts-skill` to create a **long documentary** about how deep-sea cables connect the internet."*
+
+---
+
+## What's Inside
+
+- **14 Aspect-Adaptive Visual Primitives (`collage_engine.js`):**
+  - *Core Collage & Science Primitives:* matte impasto charcoal chalkboard (`chalkBg`), warm dark radial-vignette stage (`radialBg`), aged handwritten parchment (`parchmentBg`), white-bordered stop-motion paper-cutout stick figures & terracotta mascot, framed archival photos & hand-torn paper stickers, editorial cards with animated yellow marker highlights, dark-mode posts with yellow underlines, sliced Cubist shatter planes, glowing terracotta physics cross-sections, 3D clay sphere `1–7` zoom-out grid, dense silver interference waves + terracotta nodal line, rising ivory/ember branching filaments, volumetric sunbeams & year stamps.
+  - *Long-Form Widescreen Primitives:* horizontal chronological timeline rail (`drawTimelineRail`), split-screen comparison (`drawSplitComparison`), film-grade chapter reveal (`drawChapterReveal`), and museum-style lower-third citations (`drawLowerThirdCitation`).
 - **Audited Voice Presets (`edge-tts` + ElevenLabs profile):**
-  - Default built-in neural voice: **`essayist` (`en-US-BrianMultilingualNeural`, `+3%` rate, `-1Hz` pitch)** — approachable, casual, sincere young essayist.
-  - Secondary options: `documentary` (`en-US-AndrewMultilingualNeural`), `curious_uk` (`en-GB-RyanNeural`), `warm_female` (`en-US-AvaMultilingualNeural`), `authoritative` (`en-US-ChristopherNeural`), plus ElevenLabs swap-in support.
-- **Zero-Dependency Rendering:** Deterministic headless Chrome CDP + FFmpeg (`libx264` or Windows `h264_mf` auto-detected) with fast `--preview` keyframe inspection before full 30fps MP4 encoding.
+  - **`essayist` (Default):** `en-US-BrianMultilingualNeural` — approachable, casual, sincere young essayist (`+3%` for shorts, `+1%` for long docs).
+  - **`documentary`:** `en-US-AndrewMultilingualNeural` — warm, confident documentary narrator.
+  - **`curious_uk`**, **`warm_female`**, **`authoritative`**, plus full ElevenLabs swap-in support.
+- **Zero-Dependency Renderer (`render_short.mjs`):**
+  - Uses Node 22+ built-in `WebSocket` + headless Chrome CDP + auto-detected FFmpeg (`libx264` or Windows `h264_mf`), auto-configuring `1080×1920` or `1920×1080` from `timing.json`.
+
+---
 
 ## Repository Layout
 
@@ -41,47 +53,31 @@ shorts-skill/
         │   └── render_short.mjs
         ├── resources/
         │   ├── collage_engine.js
-        │   └── scene_template.html
+        │   ├── scene_template.html          # 9:16 Short starter
+        │   └── scene_long_template.html     # 16:9 Long Documentary starter
         └── examples/
-            └── script_example.json
+            ├── script_example.json          # Short script schema
+            └── long_documentary_example.json # 5-Act Long Documentary schema
 ```
 
 ## Quick Installation
-
-Run the installer script to register the skill for both your current workspace (`.agents/skills/`) and global Antigravity discovery (`~/.gemini/config/skills/`):
 
 ```powershell
 .\install.ps1
 ```
 
-## Requirements
-
-- **Python 3.10+** with `edge-tts` and `numpy` (`pip install edge-tts numpy`)
-- **Node.js 22+** (uses built-in `WebSocket` — zero npm packages needed!)
-- **Google Chrome** or **Microsoft Edge**
-- **FFmpeg** (in `PATH` or auto-detected on Windows)
-
-## Usage in Antigravity
-
-Once installed, simply ask Antigravity in any new chat:
-
-> *"Use `shorts-skill` to create a 90-second Short explaining why ship hulls were painted with zebra stripes in WWI."*
-
-Or run the CLI tools directly:
+## CLI Quick Reference
 
 ```powershell
-# 1. List audited voice presets
-python skills/shorts-skill/scripts/generate_voiceover.py --list-presets
-
-# 2. Generate voiceover + exact clause-clean captions
-python skills/shorts-skill/scripts/generate_voiceover.py --script my_short/script.json --out my_short --preset essayist
-
-# 3. Synthesize felt-piano/cello score + tactile foley & mix
+# Short (1080x1920, burned-in captions ON)
+python skills/shorts-skill/scripts/generate_voiceover.py --script my_short/script.json --out my_short --format short --preset essayist
 python skills/shorts-skill/scripts/generate_soundtrack.py --project my_short
+node   skills/shorts-skill/scripts/render_short.mjs --project my_short --preview
+node   skills/shorts-skill/scripts/render_short.mjs --project my_short --out my_short.mp4
 
-# 4. Preview 1 keyframe PNG per scene
-node skills/shorts-skill/scripts/render_short.mjs --project my_short --preview
-
-# 5. Render final 1080x1920 30fps MP4
-node skills/shorts-skill/scripts/render_short.mjs --project my_short --out my_short_final.mp4
+# Long Documentary (1920x1080, clean cinema video + YouTube subtitles.srt)
+python skills/shorts-skill/scripts/generate_voiceover.py --script my_doc/script.json --out my_doc --format long --preset documentary
+python skills/shorts-skill/scripts/generate_soundtrack.py --project my_doc
+node   skills/shorts-skill/scripts/render_short.mjs --project my_doc --preview
+node   skills/shorts-skill/scripts/render_short.mjs --project my_doc --out my_doc.mp4
 ```
