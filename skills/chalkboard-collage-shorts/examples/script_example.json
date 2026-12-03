@@ -1,0 +1,26 @@
+{
+  "title": "Why Ordinary Glass Shatters (Example Script)",
+  "segments": [
+    {
+      "id": "s1_hook",
+      "text": "Drop ice water onto a hot glass pan, and it explodes in your hands. Yet for over a century, one secret ingredient stopped that from happening.",
+      "sfx": [
+        { "type": "pop", "offset": 0.4 }
+      ]
+    },
+    {
+      "id": "s2_mechanism",
+      "text": "Ordinary glass expands when heated and shrinks when cooled. When cold rain hits a hot lantern globe, the outside shrinks while the inside stays swollen, tearing itself apart.",
+      "sfx": [
+        { "type": "marker", "offset": 2.8 }
+      ]
+    },
+    {
+      "id": "s3_finale",
+      "text": "Adding a pinch of boron cut thermal expansion by two thirds. A railroad safety fix quietly reshaped every kitchen on Earth.",
+      "sfx": [
+        { "type": "string", "offset": 1.2, "freq": 587.33 }
+      ]
+    }
+  ]
+}

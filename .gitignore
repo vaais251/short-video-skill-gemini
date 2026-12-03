@@ -1,0 +1,13 @@
+# Rendered outputs & scratch media
+*.mp4
+*.mov
+*.wav
+*.mp3
+preview_frames/
+.chrome_profile/
+
+# Python / OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

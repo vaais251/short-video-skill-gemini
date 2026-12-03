@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Chalkboard Collage Short</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #1e1e1c; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="./collage_engine.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const E = new CollageEngine(canvas);
+const M = CollageMath;
+const ctx = E.ctx;
+
+let TIMING = null;
+const ASSETS = {};
+
+// Map each segment ID from script.json to a custom animated choreography function:
+// (lt = local scene time, sdur = scene duration, t = global time)
+const SCENES = {
+  s1_hook(lt, sdur, t) {
+    ctx.drawImage(E.chalkBg, 0, 0);
+    const pop = M.easeOutBack(M.clamp(lt / 0.6));
+    E.drawScientistCutout({ x: 320, y: 1060, scale: 0.95 * Math.max(0.01, pop), style: 'bearded', pose: 'think', hasBase: true, t, seed: 1 });
+    ctx.save();
+    ctx.fillStyle = '#f4f1e6'; ctx.font = '700 80px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('HOOK TITLE', 92, 340);
+    ctx.fillStyle = E.COL.orangeGlow; ctx.font = 'italic 52px Georgia, serif';
+    ctx.fillText('Your surprising paradox.', 92, 412);
+    ctx.restore();
+  },
+  s2_mechanism(lt, sdur, t) {
+    ctx.drawImage(E.radialBg, 0, 0);
+    E.drawThermalCrossSection(E.W / 2, 780, 1.05, M.clamp(lt / sdur), t);
+  },
+  s3_finale(lt, sdur, t) {
+    ctx.drawImage(E.chalkBg, 0, 0);
+    E.drawContourWaveField(t, M.smoothstep(1.0, 2.5, lt) * (1 - M.smoothstep(4.0, 4.4, lt)), 0);
+  }
+};
+
+window.renderFrame = function (t) {
+  if (!window.__READY__) return false;
+  const segs = TIMING.segments;
+  let idx = segs.length - 1;
+  for (let i = 0; i < segs.length; i++) {
+    if (t >= segs[i].sceneStart && t < segs[i].sceneEnd) { idx = i; break; }
+  }
+  const s = segs[idx];
+  const lt = Math.max(0, t - s.sceneStart);
+  const sdur = Math.max(0.1, s.sceneEnd - s.sceneStart);
+
+  ctx.clearRect(0, 0, E.W, E.H);
+  const fn = SCENES[s.id] || Object.values(SCENES)[0];
+  fn(lt, sdur, t);
+
+  E.renderCaptions(TIMING, t);
+
+  // Subtle fade-in / fade-out
+  if (idx === 0 && lt < 0.25) {
+    ctx.fillStyle = `rgba(16,16,14,${1 - lt / 0.25})`; ctx.fillRect(0, 0, E.W, E.H);
+  }
+  if (idx === segs.length - 1 && lt > sdur - 0.7) {
+    ctx.fillStyle = `rgba(16,16,14,${M.clamp((lt - (sdur - 0.7)) / 0.7)})`; ctx.fillRect(0, 0, E.W, E.H);
+  }
+  return true;
+};
+
+async function init() {
+  TIMING = await (await fetch('./timing.json')).json();
+  // Load any generated images from ./assets/ here:
+  // ASSETS.hero = await loadImg('./assets/hero.jpg');
+  window.__READY__ = true;
+  window.__DURATION__ = TIMING.duration;
+  window.renderFrame(0.5);
+}
+
+function loadImg(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error('Failed to load ' + src));
+    im.src = src;
+  });
+}
+
+init().catch(e => { window.__ERROR__ = String(e); });
+</script>
+</body>
+</html>
