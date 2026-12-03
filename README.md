@@ -1,35 +1,29 @@
-# `shorts-skill` — Tactile Documentary Shorts & Long-Form Video Skill
+# `shorts-skill` (v2) — Topic-Adaptive Tactile Editorial Motion Studio
 
-One unified Antigravity skill and zero-dependency production pipeline for creating **BOTH**:
-- **YouTube Shorts (`1080×1920`, 9:16 vertical)** — fast 60–150s curiosity explainers with burned-in yellow-pill captions
-- **Long-Form YouTube Documentaries (`1920×1080`, 16:9 widescreen)** — deep 4–8 minute cinematic essays with split-screen comparisons, chronological timeline rails, archival lower-third citations, evolving 3-mood documentary score, clean caption-free visuals, and auto-exported `subtitles.srt` for YouTube CC
+An original Antigravity skill and zero-dependency motion-graphics studio for creating **BOTH**:
+- **YouTube Shorts (`1080×1920`, 9:16 vertical)** — tight 60–150s visual explainers with palette-matched burned-in captions
+- **Long-Form YouTube Documentaries (`1920×1080`, 16:9 widescreen)** — deep 4–8 minute cinematic visual essays with clean caption-free visuals and auto-exported YouTube `subtitles.srt`
 
-Inspired by Fineas Jackson's tactile collage & chalkboard documentary style — **100% animated with no talking-head host required**.
+### Built on "Steal Like an Artist" — Not Fixed Templates
+Inspired by the *craft* of top tactile visual-essay channels (Fineas Jackson, Vox, 3Blue1Brown) without cloning anyone's stick figures, mascots, or locked backgrounds. Every video created with `shorts-skill` invents its **own fresh Visual World**:
+- **6 Tactile Procedural Surfaces + Unlimited Custom Palettes:** `obsidian_spotlight`, `brushed_slate`, `engineering_blueprint`, `editorial_newsprint`, `linen_gallery`, `parchment_manuscript` — or any custom hex palette derived from your topic.
+- **Modular Filmmaking SDK (`motion_studio.js`):**
+  - `Camera2D` rig (pan, zoom, handheld drift, impact shake, multi-plane parallax)
+  - Physics & procedural motion (`spring()`, stroke-by-stroke `drawStrokePath()`, `drawFlowParticles()`, `drawFieldLines()`, volumetric lighting)
+  - Data & mechanism visuals (`drawLineChart()`, `drawBarChart()`, `drawGaugeMeter()`, `drawCalloutPointer()`, `drawForceArrow()`, `drawSplitView()`, `drawTimeline()`)
+  - Tactile archival compositor (`drawFramedPrint()`, `drawTornCutout()`, `drawDieCutSticker()`, `drawShatteredSlices()`, `drawEditorialCard()`, `drawHighlighter()`, `drawUnderline()`)
+  - Editorial typography (`drawHeadline()`, `drawStatCounter()`, `drawChapterCard()`, `drawCitation()`, smart `renderCaptions()`)
+- **5 Topic-Adaptive Musical Moods + 8 Foley SFX:** `curious`, `cinematic`, `tech_pulse`, `noir_investigation`, `uplifting_wonder` + cardstock slides, marker swishes, mechanical ticks, camera whooshes, tension risers, and discovery chimes.
+- **Audited Neural Voices (`edge-tts` + ElevenLabs support):** `essayist` (`en-US-BrianMultilingualNeural`), `documentary` (`en-US-AndrewMultilingualNeural`), `curious_uk`, `warm_female`, `authoritative`.
 
 ---
 
-## Just Tell Antigravity Which Format You Want
-
-Once installed, you only need to remember one skill name — **`shorts-skill`**:
+## Just Tell Antigravity What You Want
 
 - **For a Short (9:16):**
-  > *"Use `shorts-skill` to create a **short** about why ship hulls were painted with zebra stripes in WWI."*
+  > *"Use `shorts-skill` to create a **short** explaining how subsea fiber-optic cables carry 99% of global internet traffic."*
 - **For a Long Documentary (16:9):**
-  > *"Use `shorts-skill` to create a **long documentary** about how deep-sea cables connect the internet."*
-
----
-
-## What's Inside
-
-- **14 Aspect-Adaptive Visual Primitives (`collage_engine.js`):**
-  - *Core Collage & Science Primitives:* matte impasto charcoal chalkboard (`chalkBg`), warm dark radial-vignette stage (`radialBg`), aged handwritten parchment (`parchmentBg`), white-bordered stop-motion paper-cutout stick figures & terracotta mascot, framed archival photos & hand-torn paper stickers, editorial cards with animated yellow marker highlights, dark-mode posts with yellow underlines, sliced Cubist shatter planes, glowing terracotta physics cross-sections, 3D clay sphere `1–7` zoom-out grid, dense silver interference waves + terracotta nodal line, rising ivory/ember branching filaments, volumetric sunbeams & year stamps.
-  - *Long-Form Widescreen Primitives:* horizontal chronological timeline rail (`drawTimelineRail`), split-screen comparison (`drawSplitComparison`), film-grade chapter reveal (`drawChapterReveal`), and museum-style lower-third citations (`drawLowerThirdCitation`).
-- **Audited Voice Presets (`edge-tts` + ElevenLabs profile):**
-  - **`essayist` (Default):** `en-US-BrianMultilingualNeural` — approachable, casual, sincere young essayist (`+3%` for shorts, `+1%` for long docs).
-  - **`documentary`:** `en-US-AndrewMultilingualNeural` — warm, confident documentary narrator.
-  - **`curious_uk`**, **`warm_female`**, **`authoritative`**, plus full ElevenLabs swap-in support.
-- **Zero-Dependency Renderer (`render_short.mjs`):**
-  - Uses Node 22+ built-in `WebSocket` + headless Chrome CDP + auto-detected FFmpeg (`libx264` or Windows `h264_mf`), auto-configuring `1080×1920` or `1920×1080` from `timing.json`.
+  > *"Use `shorts-skill` to create a **long documentary** on the history and physics of jet engines."*
 
 ---
 
@@ -44,20 +38,20 @@ shorts-skill/
     └── shorts-skill/
         ├── SKILL.md
         ├── references/
-        │   ├── visual-language.md
-        │   ├── storytelling-arc.md
-        │   └── voice-and-audio.md
+        │   ├── craft-principles.md          # "Steal Like an Artist" playbook & 6 Visual Worlds
+        │   ├── storytelling-arc.md          # 4-Beat Short & 5-Act Long Documentary arcs
+        │   └── voice-and-audio.md           # Audited voices, 5 musical moods & 8 foley cues
         ├── scripts/
-        │   ├── generate_voiceover.py
-        │   ├── generate_soundtrack.py
-        │   └── render_short.mjs
+        │   ├── generate_voiceover.py        # Neural TTS + word timings + YouTube .srt export
+        │   ├── generate_soundtrack.py       # 5-mood score + 8 foley synthesizers + FFmpeg mix
+        │   └── render_short.mjs             # Zero-dependency Chrome CDP + FFmpeg renderer (9:16 & 16:9)
         ├── resources/
-        │   ├── collage_engine.js
+        │   ├── motion_studio.js             # Modular topic-adaptive HTML5 Canvas filmmaking SDK
         │   ├── scene_template.html          # 9:16 Short starter
         │   └── scene_long_template.html     # 16:9 Long Documentary starter
         └── examples/
-            ├── script_example.json          # Short script schema
-            └── long_documentary_example.json # 5-Act Long Documentary schema
+            ├── script_example.json
+            └── long_documentary_example.json
 ```
 
 ## Quick Installation
@@ -69,15 +63,13 @@ shorts-skill/
 ## CLI Quick Reference
 
 ```powershell
-# Short (1080x1920, burned-in captions ON)
-python skills/shorts-skill/scripts/generate_voiceover.py --script my_short/script.json --out my_short --format short --preset essayist
-python skills/shorts-skill/scripts/generate_soundtrack.py --project my_short
-node   skills/shorts-skill/scripts/render_short.mjs --project my_short --preview
-node   skills/shorts-skill/scripts/render_short.mjs --project my_short --out my_short.mp4
+# List voices & musical moods
+python skills/shorts-skill/scripts/generate_voiceover.py --list-presets
+python skills/shorts-skill/scripts/generate_soundtrack.py --list-moods
 
-# Long Documentary (1920x1080, clean cinema video + YouTube subtitles.srt)
-python skills/shorts-skill/scripts/generate_voiceover.py --script my_doc/script.json --out my_doc --format long --preset documentary
-python skills/shorts-skill/scripts/generate_soundtrack.py --project my_doc
-node   skills/shorts-skill/scripts/render_short.mjs --project my_doc --preview
-node   skills/shorts-skill/scripts/render_short.mjs --project my_doc --out my_doc.mp4
+# Build a Short (9:16) or Long Documentary (16:9)
+python skills/shorts-skill/scripts/generate_voiceover.py --script my_vid/script.json --out my_vid --format long --preset essayist
+python skills/shorts-skill/scripts/generate_soundtrack.py --project my_vid --mood tech_pulse
+node   skills/shorts-skill/scripts/render_short.mjs --project my_vid --preview
+node   skills/shorts-skill/scripts/render_short.mjs --project my_vid --out my_vid.mp4
 ```

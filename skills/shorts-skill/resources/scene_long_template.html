@@ -2,91 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Chalkboard Collage Documentary (16:9 Widescreen)</title>
+<title>Topic-Native Animated Documentary (16:9)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1e1e1c; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0c0e12; }
   canvas { display: block; width: 1920px; height: 1080px; }
 </style>
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
-<script src="./collage_engine.js"></script>
+<script src="./motion_studio.js"></script>
 <script>
 const canvas = document.getElementById('c');
-const E = new CollageEngine(canvas, { format: 'long' });
-const M = CollageMath;
-const ctx = E.ctx;
-
+// Pick a topic-native Visual World OR pass a completely custom palette object per documentary!
+const S = new MotionStudio(canvas, { format: 'long', world: 'emerald_vault' });
+const M = StudioMath;
+const ctx = S.ctx;
 let TIMING = null;
 const ASSETS = {};
 
 const TIMELINE = [
-  { year: '1859', label: 'The Paradox' },
-  { year: '1908', label: 'First Clue' },
-  { year: '1969', label: 'Bottleneck' },
-  { year: '2020', label: 'Breakthrough' }
+  { year: '1970', label: 'Origin' },
+  { year: '1995', label: 'Bottleneck' },
+  { year: '2015', label: 'Inflection' },
+  { year: '2026', label: 'Scale' }
 ];
 
-// Map each segment ID from script.json to a widescreen 1920x1080 documentary scene:
 const SCENES = {
   act1_hook(lt, sdur, t) {
-    ctx.drawImage(E.chalkBg, 0, 0);
-    const pop = M.easeOutBack(M.clamp(lt / 0.7));
-    E.drawScientistCutout({ x: 460, y: 620, scale: 1.08 * Math.max(0.01, pop), style: 'bearded', pose: 'think', hasBase: true, t, seed: 1 });
-    ctx.save();
-    ctx.fillStyle = '#f4f1e6'; ctx.font = '700 84px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('THE IMPOSSIBLE PUZZLE', 760, 420);
-    ctx.fillStyle = E.COL.orangeGlow; ctx.font = 'italic 54px Georgia, serif';
-    ctx.fillText('Why decades of experts hit the same wall.', 760, 496);
-    ctx.restore();
-    E.drawLowerThirdCitation('Archival Documentary Study', 'Primary Sources • 1969–2024', M.clamp((lt - 1.2) / 0.8));
+    S.drawSurface();
+    S.withCamera({ zoom: M.lerp(1.0, 1.04, lt / sdur), driftT: t, driftAmp: 5 }, () => {
+      S.drawVolumetricRay({ alpha: 0.13 });
+      S.drawHeadline(120, 340, 'OPENING PARADOX', 'Reveal the central question visually.', M.clamp(lt / 0.9));
+      S.drawLineChart({
+        x: 980, y: 210, w: 820, h: 520,
+        data: [10, 14, 19, 34, 88, 210, 400],
+        labels: ['2018', '2020', '2022', '2024', '2026'],
+        progress: M.clamp((lt - 0.6) / 3.2),
+        title: 'Real-World Inflection', unit: 'B'
+      });
+    });
+    S.drawCitation('Primary Source Archive', 'Verified Dataset • 2026', M.clamp((lt - 0.8) / 0.8));
   },
 
   act2_origin(lt, sdur, t) {
-    ctx.drawImage(E.parchmentBg, 0, 0);
-    E.drawArchivalCard(620, 460, 760, 460, -0.014, '#f6f3ea', (g, w, h) => {
-      g.fillStyle = '#7c7566'; g.font = '600 24px Georgia, serif';
-      g.fillText('ARCHIVAL MANUSCRIPT • ACT II', -w / 2 + 40, -h / 2 + 56);
-      E.drawYellowHighlight(-w / 2 + 38, -h / 2 + 120, 580, 48, M.clamp((lt - 1.5) / 1.2));
-      g.fillStyle = '#181816'; g.font = '700 40px Georgia, serif';
-      g.fillText('A single unexpected observation', -w / 2 + 40, -h / 2 + 158);
-      g.fillStyle = '#302e2a'; g.font = '30px Georgia, serif';
-      g.fillText('changed how scientists framed the problem.', -w / 2 + 40, -h / 2 + 225);
+    S.drawSurface('editorial_newsprint', VISUAL_WORLDS.editorial_archive);
+    S.drawEditorialCard(960, 440, 1080, 460, { rot: -0.008, bg: '#fbf9f2' }, (g, w, h) => {
+      g.fillStyle = '#6c6558'; g.font = '600 22px "Segoe UI", Arial, sans-serif';
+      g.fillText('PRIMARY ARCHIVAL DOCUMENT', -w / 2 + 48, -h / 2 + 56);
+      S.drawHighlighter(-w / 2 + 44, -h / 2 + 122, 760, 46, M.clamp((lt - 1.2) / 1.2), 'rgba(246, 212, 66, 0.68)');
+      g.fillStyle = '#1b1916'; g.font = '700 40px Georgia, serif';
+      g.fillText('Highlight the pivotal historical sentence', -w / 2 + 48, -h / 2 + 158);
     });
-    E.drawTimelineRail(TIMELINE, M.lerp(0, 1.5, M.clamp(lt / sdur)));
+    S.drawTimeline(TIMELINE, M.lerp(0, 1.6, M.clamp(lt / sdur)));
   },
 
   act3_mechanism(lt, sdur, t) {
-    // Widescreen split comparison: Mechanism on left vs. Interference field on right
-    E.drawSplitComparison(
+    S.drawSplitView(
       (g, sw, sh) => {
-        g.drawImage(E.radialBg, 0, 0);
-        E.drawThermalCrossSection(sw / 2, sh * 0.48, 0.92, M.clamp(lt / sdur), t);
+        S.drawSurface('engineering_blueprint', VISUAL_WORLDS.prussian_blueprint);
+        S.drawGaugeMeter(sw / 2, sh * 0.48, 175, M.clamp(lt / 3.2), 'Old Bottleneck', '12%');
       },
       (g, sw, sh) => {
-        g.drawImage(E.chalkBg, 0, 0);
-        g.save(); g.translate(-sw / 2, 0);
-        E.drawContourWaveField(t, M.smoothstep(1.2, 3.0, lt), 0);
-        g.restore();
+        S.drawSurface('obsidian_spotlight', VISUAL_WORLDS.obsidian_lab);
+        S.drawFieldLines(t, { attractor: { x: sw / 2, y: sh * 0.48, radius: 240, strength: 60 } });
+        S.drawCalloutPointer(sw / 2, sh * 0.48, sw * 0.72, sh * 0.30, 'New Mechanism', 'Continuous parallel flow', M.clamp((lt - 0.5) / 1.0));
       },
       0.5
     );
-    E.drawChapterReveal('Part II', 'How the Mechanism Works', lt, 2.8);
+    S.drawChapterCard('Part II', 'Inside the Mechanism', lt, 2.8);
   },
 
   act4_scale(lt, sdur, t) {
-    ctx.drawImage(E.chalkBg, 0, 0);
-    E.drawBranchingFilaments(t, M.clamp(lt / 4.0), M.clamp((lt - 1.2) / 4.5));
-    E.drawTimelineRail(TIMELINE, M.lerp(2.0, 3.0, M.clamp(lt / sdur)));
+    S.drawSurface('obsidian_spotlight');
+    S.drawBarChart({
+      x: 260, y: 170, w: 1400, h: 620,
+      title: 'Comparative Evidence',
+      progress: M.clamp(lt / 3.2),
+      items: [
+        { label: 'Legacy Approach', value: 18, display: '18 units', color: '#64748b' },
+        { label: 'Modern System', value: 94, display: '94 units', color: S.palette.accent },
+        { label: 'Theoretical Limit', value: 100, display: '100 units', color: S.palette.accent2 }
+      ]
+    });
+    S.drawTimeline(TIMELINE, M.lerp(2.0, 3.0, M.clamp(lt / sdur)));
   },
 
   act5_payoff(lt, sdur, t) {
-    ctx.drawImage(E.chalkBg, 0, 0);
-    E.drawVolumetricBeam(0.20, '2026');
-    E.drawScientistCutout({ x: 640, y: 580, scale: 1.15, style: 'bearded', pose: 'bow', hasBase: true, t, seed: 9 });
-    E.drawOrangeMascot(1120, 680, 0.85, -0.04, t);
-    E.drawScientistCutout({ x: 1320, y: 610, scale: 0.92, style: 'curly', pose: 'wave', hasBase: true, t, seed: 10 });
+    S.drawSurface('linen_gallery', VISUAL_WORLDS.museum_linen);
+    S.drawVolumetricRay({ alpha: 0.14 });
+    S.drawHeadline(S.W / 2, 460, 'THE BIGGER QUESTION', 'Leave the viewer with one earned insight.', M.clamp((lt - 0.4) / 1.0), { align: 'center' });
   }
 };
 
@@ -101,19 +106,10 @@ window.renderFrame = function (t) {
   const lt = Math.max(0, t - s.sceneStart);
   const sdur = Math.max(0.1, s.sceneEnd - s.sceneStart);
 
-  ctx.clearRect(0, 0, E.W, E.H);
-  const fn = SCENES[s.id] || Object.values(SCENES)[0];
-  fn(lt, sdur, t);
-
-  // Burned-in captions stay OFF automatically in long documentary mode (YouTube subtitles.srt is exported instead)
-  E.renderCaptions(TIMING, t);
-
-  if (idx === 0 && lt < 0.4) {
-    ctx.fillStyle = `rgba(16,16,14,${1 - lt / 0.4})`; ctx.fillRect(0, 0, E.W, E.H);
-  }
-  if (idx === segs.length - 1 && lt > sdur - 1.0) {
-    ctx.fillStyle = `rgba(16,16,14,${M.clamp((lt - (sdur - 1.0)) / 1.0)})`; ctx.fillRect(0, 0, E.W, E.H);
-  }
+  ctx.clearRect(0, 0, S.W, S.H);
+  (SCENES[s.id] || Object.values(SCENES)[0])(lt, sdur, t);
+  S.renderCaptions(TIMING, t); // Automatically OFF for long documentaries (.srt exported instead!)
+  S.applyFadeEnvelope(idx, segs.length, lt, sdur);
   return true;
 };
 
@@ -121,11 +117,10 @@ async function init() {
   TIMING = await (await fetch('./timing.json')).json();
   window.__READY__ = true;
   window.__DURATION__ = TIMING.duration;
-  window.__WIDTH__ = E.W;
-  window.__HEIGHT__ = E.H;
+  window.__WIDTH__ = S.W;
+  window.__HEIGHT__ = S.H;
   window.renderFrame(0.5);
 }
-
 init().catch(e => { window.__ERROR__ = String(e); });
 </script>
 </body>
